@@ -42,7 +42,7 @@ use crate::{
     data::convert::{
         apply_bar_price_magnifier, apply_price_magnifier, bar_type_to_ib_bar_size,
         chrono_to_ib_datetime, ib_bar_to_nautilus_bar, ib_timestamp_to_unix_nanos,
-        price_type_to_ib_what_to_show,
+        price_type_to_ib_what_to_show_for_security,
     },
     providers::instruments::InteractiveBrokersInstrumentProvider,
 };
@@ -357,9 +357,13 @@ impl HistoricalInteractiveBrokersClient {
                 let bar_type_with_id =
                     BarType::new(instrument_id, bar_spec, AggregationSource::External);
 
-                // Convert bar type to IB parameters
+                // Convert bar type to IB parameters. Crypto trade-price bars must
+                // request AGGTRADES, not TRADES (TWS rejects TRADES for crypto,
+                // error 10299) — same rule as the live data client's historical path.
                 let ib_bar_size = bar_type_to_ib_bar_size(&bar_type_with_id)?;
-                let ib_what_to_show = price_type_to_ib_what_to_show(bar_spec.price_type);
+                let is_crypto = crate::common::parse::is_crypto_contract(&contract);
+                let ib_what_to_show =
+                    price_type_to_ib_what_to_show_for_security(bar_spec.price_type, is_crypto);
 
                 // Calculate duration segments
                 let segments =

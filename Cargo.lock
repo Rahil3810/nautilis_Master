@@ -4639,8 +4639,7 @@ dependencies = [
 [[package]]
 name = "ibapi"
 version = "3.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dab7f26e4336d0cb94be12bc6c0779cced423c3aceda01f5fd23cbcb0446a43e"
+source = "git+https://github.com/bebop23/rust-ibapi?branch=feat%2Faggtrades-whattoshow#e08cbcdf91bdf122371040af4876ba81ec151899"
 dependencies = [
  "async-trait",
  "byteorder",
